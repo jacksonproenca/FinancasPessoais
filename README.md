@@ -4,6 +4,10 @@
 
 App web full stack para registrar receitas e despesas, organizar por categorias e acompanhar o saldo do mês em um dashboard com gráficos.
 
+**🌐 [Acessar o app](https://financas-pessoais-bay.vercel.app)** · **📖 [Documentação da API](https://financas-api-qr2z.onrender.com/docs)**
+
+> A API está no plano gratuito do Render: o primeiro acesso depois de um tempo parado pode levar uns 50 segundos.
+
 ![Dashboard com resumo do mês, gráfico de receitas e despesas e gastos por categoria](docs/dashboard.png)
 
 ## Funcionalidades
