@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/auth-context';
+import { GoogleButton } from '../auth/GoogleButton';
 import { Alert, Button, Field, Input } from '../components/ui';
 import { AuthLayout } from './AuthLayout';
 
@@ -55,6 +56,8 @@ export function LoginPage() {
           {submitting ? 'Entrando...' : 'Entrar'}
         </Button>
       </form>
+
+      <GoogleButton onError={setError} />
 
       <p className="mt-6 text-center text-sm text-slate-600">
         Ainda não tem conta?{' '}

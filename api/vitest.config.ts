@@ -13,6 +13,7 @@ export default defineConfig({
       NODE_ENV: 'test',
       DATABASE_URL: TEST_DATABASE_URL,
       JWT_SECRET: 'chave-usada-somente-nos-testes-automatizados-123',
+      GOOGLE_CLIENT_ID: 'id-falso-para-testes.apps.googleusercontent.com',
     },
     // Cria o banco de teste e aplica as migrations uma vez, antes de tudo
     globalSetup: ['./test/global-setup.ts'],

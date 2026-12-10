@@ -13,6 +13,7 @@ App web full stack para registrar receitas e despesas, organizar por categorias 
 ## Funcionalidades
 
 - **Conta de usuário:** cadastro e login com senha criptografada (bcrypt) e token JWT
+- **Login com Google:** botão oficial "Continuar com o Google". O token é conferido com o Google pela API, e uma conta já existente com o mesmo e-mail é ligada automaticamente
 - **Categorias:** criar, editar e excluir, com cor e tipo (receita ou despesa). Toda conta nova já começa com 10 categorias prontas
 - **Transações:** criar, editar e excluir, com filtros por mês, tipo, categoria e busca pela descrição, além de paginação
 - **Dashboard:** receitas, despesas e saldo do mês comparados ao mês anterior, gráfico dos últimos 6 meses e gastos por categoria
@@ -24,13 +25,13 @@ App web full stack para registrar receitas e despesas, organizar por categorias 
 
 ## Stack
 
-| Camada    | Tecnologias                                                      |
-| --------- | ---------------------------------------------------------------- |
-| Front-end | React 19, React Router, Vite, TypeScript, Tailwind CSS, Recharts |
-| Back-end  | Node.js, Express 5, TypeScript, Zod, JWT, Swagger                |
-| Banco     | PostgreSQL 17, Prisma ORM 7                                      |
-| Testes    | Vitest, Supertest (testes de integração com banco real)          |
-| Infra     | Docker Compose, GitHub Actions, Render (API), Vercel (front)     |
+| Camada    | Tecnologias                                                       |
+| --------- | ----------------------------------------------------------------- |
+| Front-end | React 19, React Router, Vite, TypeScript, Tailwind CSS, Recharts  |
+| Back-end  | Node.js, Express 5, TypeScript, Zod, JWT, Google Sign-In, Swagger |
+| Banco     | PostgreSQL 17, Prisma ORM 7                                       |
+| Testes    | Vitest, Supertest (testes de integração com banco real)           |
+| Infra     | Docker Compose, GitHub Actions, Render (API), Vercel (front)      |
 
 ## Estrutura
 
@@ -125,7 +126,17 @@ Cobrem cadastro e login, permissões (um usuário nunca acessa os dados de outro
 3. Em **Environment Variables**, adicione `VITE_API_URL` com a URL da API do passo 1.
 4. Clique em **Deploy** e anote a URL do front (ex.: `https://financas-pessoais.vercel.app`).
 
-### 3. Ligar um ao outro
+### 3. Login com Google (opcional)
+
+1. No [Google Cloud Console](https://console.cloud.google.com), crie um projeto e configure a **tela de consentimento OAuth** (tipo _Externo_).
+2. Em **Clientes**, crie um cliente do tipo **Aplicativo da Web** e adicione em **Origens JavaScript autorizadas**: `http://localhost`, `http://localhost:5173` e a URL do front na Vercel.
+3. Copie o **Client ID** (ele não é secreto) e coloque em:
+   - `GOOGLE_CLIENT_ID` no `api/.env` e no Render;
+   - `VITE_GOOGLE_CLIENT_ID` no `web/.env` e na Vercel (depois faça um novo deploy do front).
+
+Sem essas variáveis, o botão do Google simplesmente não aparece e o login por e-mail continua funcionando.
+
+### 4. Ligar um ao outro
 
 No Render, abra a API → **Environment** e troque `CORS_ORIGIN` pela URL do front na Vercel. Para aceitar mais de um endereço, separe-os por vírgula.
 
@@ -135,6 +146,7 @@ No Render, abra a API → **Environment** e troque `CORS_ORIGIN` pela URL do fro
 - **O tipo vem da categoria:** a transação não recebe "receita/despesa" do usuário. Ela herda o tipo da categoria, então não existe despesa numa categoria de receita.
 - **Camadas na API (schema → service → controller → routes):** cada arquivo tem uma responsabilidade, e as regras de negócio não dependem do HTTP.
 - **Todas as consultas filtram por `userId`:** um usuário nunca vê nem altera dados de outro, e há testes garantindo isso.
+- **Login com Google conferido no servidor:** a API valida a assinatura do token com as chaves públicas do Google e só aceita e-mails verificados pelo Google. Isso impede que alguém entre na conta de outra pessoa.
 - **Mesma mensagem para e-mail inexistente e senha errada:** não revela quais e-mails estão cadastrados.
 - **Rate limit no login e no cadastro:** no máximo 10 tentativas com erro a cada 15 minutos por IP.
 - **Variáveis de ambiente validadas na inicialização** (`api/src/env.ts`): se faltar algo no `.env`, a API avisa na hora com uma mensagem clara.

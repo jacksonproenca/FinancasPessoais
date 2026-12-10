@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express';
 import { getUserId } from '../../middlewares/authenticate.js';
-import { loginSchema, registerSchema } from './auth.schemas.js';
+import { googleLoginSchema, loginSchema, registerSchema } from './auth.schemas.js';
 import * as authService from './auth.service.js';
 
 // O controller é a "ponte" entre o HTTP e o service:
@@ -14,6 +14,11 @@ export const register: RequestHandler = async (req, res) => {
 export const login: RequestHandler = async (req, res) => {
   const input = loginSchema.parse(req.body);
   res.json(await authService.login(input));
+};
+
+export const google: RequestHandler = async (req, res) => {
+  const { credential } = googleLoginSchema.parse(req.body);
+  res.json(await authService.loginWithGoogle(credential));
 };
 
 export const me: RequestHandler = async (_req, res) => {

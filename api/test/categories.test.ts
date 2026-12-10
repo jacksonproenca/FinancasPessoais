@@ -50,15 +50,12 @@ describe('categorias', () => {
   it('não exclui categoria que tem transações', async () => {
     const { auth } = await createUser();
     const category = await getCategory(auth, 'Lazer');
-    await request(app)
-      .post('/transactions')
-      .set(auth)
-      .send({
-        description: 'Show',
-        amountCents: 15000,
-        date: '2026-12-01',
-        categoryId: category.id,
-      });
+    await request(app).post('/transactions').set(auth).send({
+      description: 'Show',
+      amountCents: 15000,
+      date: '2026-12-01',
+      categoryId: category.id,
+    });
 
     const res = await request(app).delete(`/categories/${category.id}`).set(auth);
 

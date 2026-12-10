@@ -17,5 +17,10 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Informe a senha'),
 });
 
+export const googleLoginSchema = z.object({
+  // O token que o botão "Continuar com o Google" entrega ao site
+  credential: z.string().min(1, 'Token do Google ausente'),
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

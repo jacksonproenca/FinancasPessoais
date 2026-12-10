@@ -8,6 +8,8 @@ export type AuthContextValue = {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
+  /** Recebe o token que o botão do Google entrega e troca pelo nosso token */
+  loginWithGoogle: (credential: string) => Promise<void>;
   logout: () => void;
 };
 

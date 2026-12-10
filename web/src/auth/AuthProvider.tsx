@@ -47,9 +47,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [handleAuth],
   );
 
+  const loginWithGoogle = useCallback(
+    async (credential: string) => {
+      handleAuth(await apiPost<AuthResponse>('/auth/google', { credential }));
+    },
+    [handleAuth],
+  );
+
   const value = useMemo(
-    () => ({ user, loading, login, register, logout }),
-    [user, loading, login, register, logout],
+    () => ({ user, loading, login, register, loginWithGoogle, logout }),
+    [user, loading, login, register, loginWithGoogle, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

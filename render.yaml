@@ -25,6 +25,8 @@ services:
         value: 7d
       - key: CORS_ORIGIN
         sync: false # você preenche no painel com a URL do front na Vercel
+      - key: GOOGLE_CLIENT_ID
+        sync: false # opcional: Client ID do Google Cloud para o login com Google
 
 databases:
   - name: financas-db

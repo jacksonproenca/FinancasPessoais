@@ -14,6 +14,8 @@ const envSchema = z.object({
     .string({ error: 'JWT_SECRET não definida. Copie api/.env.example para api/.env' })
     .min(32, 'JWT_SECRET precisa ter pelo menos 32 caracteres'),
   JWT_EXPIRES_IN: z.string().default('7d'),
+  // Opcional: sem ele, o login com Google fica desligado e o resto funciona normalmente
+  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

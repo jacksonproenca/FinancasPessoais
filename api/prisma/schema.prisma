@@ -18,7 +18,10 @@ model User {
   id           String        @id @default(uuid())
   name         String
   email        String        @unique
-  passwordHash String
+  /// Vazio para quem só entra com o Google
+  passwordHash String?
+  /// Identificador da conta Google (campo "sub" do token do Google)
+  googleId     String?       @unique
   createdAt    DateTime      @default(now())
   categories   Category[]
   transactions Transaction[]

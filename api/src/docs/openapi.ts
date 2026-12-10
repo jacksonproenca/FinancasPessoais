@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { loginSchema, registerSchema } from '../modules/auth/auth.schemas.js';
+import { googleLoginSchema, loginSchema, registerSchema } from '../modules/auth/auth.schemas.js';
 import {
   createCategorySchema,
   updateCategorySchema,
@@ -191,6 +191,20 @@ export const openApiSpec = {
           200: json('AuthResponse'),
           401: error('E-mail ou senha inválidos'),
           429: error('Muitas tentativas'),
+        },
+      },
+    },
+    '/auth/google': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Login com Google (cria a conta no primeiro acesso)',
+        description:
+          'Recebe a credential entregue pelo botão do Google Identity Services. A API confere o token com o Google antes de aceitar.',
+        requestBody: body(googleLoginSchema),
+        responses: {
+          200: json('AuthResponse'),
+          401: error('Token do Google inválido ou e-mail não verificado'),
+          503: error('Login com Google não configurado'),
         },
       },
     },
