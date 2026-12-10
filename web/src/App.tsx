@@ -1,56 +1,53 @@
-import { useEffect, useState } from 'react';
-import { apiGet } from './lib/api';
+import { lazy } from 'react';
+import { Link, Route, Routes } from 'react-router';
+import { Layout } from './components/Layout';
+import { GuestRoute, ProtectedRoute } from './components/RouteGuards';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
 
-type Status = 'loading' | 'ok' | 'error';
+// "Lazy loading": o código destas telas só é baixado quando a pessoa abre cada uma.
+// Assim a tela de login abre rápido, sem baixar a biblioteca de gráficos.
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+);
+const TransactionsPage = lazy(() =>
+  import('./pages/TransactionsPage').then((m) => ({ default: m.TransactionsPage })),
+);
+const CategoriesPage = lazy(() =>
+  import('./pages/CategoriesPage').then((m) => ({ default: m.CategoriesPage })),
+);
 
-type Health = { status: string };
-type DbHealth = { status: string; database: string };
-
-function StatusBadge({ label, status }: { label: string; status: Status }) {
-  const styles: Record<Status, string> = {
-    loading: 'bg-slate-100 text-slate-600',
-    ok: 'bg-green-100 text-green-700',
-    error: 'bg-red-100 text-red-700',
-  };
-  const text: Record<Status, string> = {
-    loading: 'verificando...',
-    ok: 'funcionando',
-    error: 'fora do ar',
-  };
-
+function NotFound() {
   return (
-    <li className="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-3">
-      <span className="font-medium text-slate-700">{label}</span>
-      <span className={`rounded-full px-3 py-1 text-sm ${styles[status]}`}>{text[status]}</span>
-    </li>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-2 bg-slate-50 p-4">
+      <p className="text-lg font-semibold text-slate-900">Página não encontrada</p>
+      <Link to="/" className="text-blue-700 hover:underline">
+        Voltar ao início
+      </Link>
+    </main>
   );
 }
 
+// Mapa de rotas: qual componente aparece para cada endereço
 export default function App() {
-  const [api, setApi] = useState<Status>('loading');
-  const [db, setDb] = useState<Status>('loading');
-
-  useEffect(() => {
-    apiGet<Health>('/health')
-      .then(() => setApi('ok'))
-      .catch(() => setApi('error'));
-    apiGet<DbHealth>('/health/db')
-      .then(() => setDb('ok'))
-      .catch(() => setDb('error'));
-  }, []);
-
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
-      <section className="w-full max-w-md rounded-2xl bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">Finanças Pessoais</h1>
-        <p className="mt-1 text-slate-500">Semana 1: a base do projeto está de pé.</p>
+    <Routes>
+      {/* Só para quem NÃO está logado */}
+      <Route element={<GuestRoute />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/cadastro" element={<RegisterPage />} />
+      </Route>
 
-        <ul className="mt-6 space-y-3">
-          <StatusBadge label="Front-end" status="ok" />
-          <StatusBadge label="API" status={api} />
-          <StatusBadge label="Banco de dados" status={db} />
-        </ul>
-      </section>
-    </main>
+      {/* Só para quem está logado, todas dentro do Layout com o menu */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<Layout />}>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/transacoes" element={<TransactionsPage />} />
+          <Route path="/categorias" element={<CategoriesPage />} />
+        </Route>
+      </Route>
+
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 }

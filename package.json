@@ -8,11 +8,12 @@
   "scripts": {
     "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w api\" \"npm run dev -w web\"",
     "build": "npm run build -w api && npm run build -w web",
-    "test": "npm run test -w api",
+    "test": "npm run test -w api && npm run test -w web",
     "lint": "npm run lint -w web",
     "format": "prettier --write .",
     "db:up": "docker compose up -d",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "typecheck": "npm run typecheck -w api && npm run typecheck -w web"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",

@@ -23,6 +23,11 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     res.status(err.statusCode).json({ error: err.message });
     return;
   }
+  // express.json() lança esse erro quando o corpo da requisição não é um JSON válido
+  if (err?.type === 'entity.parse.failed') {
+    res.status(400).json({ error: 'JSON inválido no corpo da requisição' });
+    return;
+  }
   console.error(err);
   res.status(500).json({ error: 'Erro interno do servidor' });
 };
