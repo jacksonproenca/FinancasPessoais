@@ -13,6 +13,8 @@ function day(monthsAgo: number, dayOfMonth: number) {
 }
 
 async function main() {
+  // As transações saem primeiro: o banco não deixa apagar uma categoria em uso
+  await prisma.transaction.deleteMany({ where: { user: { email: DEMO_EMAIL } } });
   await prisma.user.deleteMany({ where: { email: DEMO_EMAIL } });
 
   const user = await prisma.user.create({

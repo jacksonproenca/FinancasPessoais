@@ -110,14 +110,16 @@ Cobrem cadastro e login, permissões (um usuário nunca acessa os dados de outro
 
 ## Deploy
 
-### 1. API e banco no Render
+### 1. Banco no Neon e API no Render
+
+Antes, crie um projeto no [Neon](https://neon.com), clique em **Connect** e copie o endereço de **conexão direta** (sem `-pooler`).
 
 1. Crie uma conta em [render.com](https://render.com) entrando com o GitHub.
-2. Clique em **New + → Blueprint** e escolha o repositório `FinancasPessoais`. O Render lê o [render.yaml](render.yaml) e cria a API e o banco.
-3. Ele vai pedir o valor de `CORS_ORIGIN`. Por enquanto, coloque `https://exemplo.com`; você troca no passo 3.
+2. Clique em **New + → Blueprint** e escolha o repositório `FinancasPessoais`. O Render lê o [render.yaml](render.yaml) e cria a API.
+3. Em `DATABASE_URL`, cole o endereço do Neon. Ele também vai pedir o valor de `CORS_ORIGIN`. Por enquanto, coloque `https://exemplo.com`; você troca no passo 3.
 4. Quando terminar, anote a URL da API (algo como `https://financas-api.onrender.com`) e teste: `<url>/health`.
 
-> No plano gratuito, a API "dorme" depois de 15 minutos sem uso e demora uns 50 segundos para acordar. O banco gratuito do Render expira em 30 dias. Para algo permanente, dá para usar o banco do [Neon](https://neon.tech), também gratuito: basta trocar a variável `DATABASE_URL`.
+> No plano gratuito, a API "dorme" depois de 15 minutos sem uso e demora uns 50 segundos para acordar. A cada deploy, as tabelas são atualizadas e a conta de demonstração é recriada. As outras contas não são alteradas.
 
 ### 2. Front na Vercel
 
