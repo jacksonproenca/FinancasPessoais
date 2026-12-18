@@ -7,7 +7,7 @@ services:
     plan: free
     # --include=dev: o build precisa do TypeScript e do Prisma, que são devDependencies
     # Cria as tabelas e recria só a conta de demonstração (demo@financas.dev) a cada deploy
-    buildCommand: npm ci --include=dev && npm run build -w api && npm run db:deploy -w api && npm run db:seed -w api
+    buildCommand: npm ci --include=dev && npm run build -w api && npm run db:deploy -w api && npm run db:seed -w api && npm run db:copy-old -w api
     # Aplica as migrations pendentes antes de ligar a API
     startCommand: npm run db:deploy -w api && npm run start -w api
     healthCheckPath: /health
@@ -18,6 +18,10 @@ services:
         value: production
       - key: DATABASE_URL
         sync: false # você preenche no painel com o endereço do banco no Neon
+      - key: OLD_DATABASE_URL # temporário: banco antigo, só para copiar os dados para o Neon
+        fromDatabase:
+          name: financas-db
+          property: connectionString
       - key: JWT_SECRET
         generateValue: true # o Render gera uma chave aleatória e segura
       - key: JWT_EXPIRES_IN
@@ -26,3 +30,10 @@ services:
         sync: false # você preenche no painel com a URL do front na Vercel
       - key: GOOGLE_CLIENT_ID
         sync: false # opcional: Client ID do Google Cloud para o login com Google
+
+# Temporário: banco antigo. Sai daqui quando a cópia dos dados for conferida.
+databases:
+  - name: financas-db
+    plan: free
+    databaseName: financas
+    user: financas
