@@ -1,6 +1,6 @@
 import cors from 'cors';
 import express from 'express';
-import helmet from 'helmet';
+import helmetImport, { contentSecurityPolicy, type HelmetOptions } from 'helmet';
 import swaggerUi from 'swagger-ui-express';
 import { openApiSpec } from './docs/openapi.js';
 import { env } from './env.js';
@@ -10,6 +10,13 @@ import { categoriesRouter } from './modules/categories/categories.routes.js';
 import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
 import { transactionsRouter } from './modules/transactions/transactions.routes.js';
 import { healthRouter } from './routes/health.js';
+
+// O helmet publica dois arquivos de tipos (ESM e CommonJS). O tsc do projeto usa o de ESM,
+// mas o build da Vercel lê o de CommonJS, em que a função fica em `.default`.
+// Pegar `.default` quando existir funciona nos dois casos, no tipo e na execução.
+type Helmet = (options?: Readonly<HelmetOptions>) => ReturnType<typeof contentSecurityPolicy>;
+const helmetModule = helmetImport as unknown as Helmet & { default?: Helmet };
+const helmet: Helmet = helmetModule.default ?? helmetModule;
 
 export const app = express();
 
@@ -45,3 +52,6 @@ app.use('/dashboard', dashboardRouter);
 
 app.use(notFound);
 app.use(errorHandler);
+
+// A Vercel usa o export default como a função que atende as requisições
+export default app;
